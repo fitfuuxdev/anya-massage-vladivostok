@@ -232,6 +232,24 @@ body.loaded .hero-title .line span{transform:none}
   .beauty--reverse .beauty-media{order:0}
   .beauty--reverse .beauty-copy{order:1}
 }
+/* salon price */
+.price-shot{display:block;width:100%;border:0;padding:0;background:transparent;cursor:zoom-in;line-height:0}
+.price-shot img{display:block;width:100%;height:auto}
+.salon-price{display:grid;grid-template-columns:.92fr 1.08fr;background:var(--paper);border:1px solid var(--line-soft);border-radius:4px;overflow:hidden;margin-top:18px}
+.salon-price-media{margin:0;background:var(--sand)}
+.salon-price-copy{padding:clamp(28px,4vw,52px);display:flex;flex-direction:column;justify-content:center}
+.salon-price-copy .label{color:var(--cocoa);margin:0 0 14px}
+.salon-price-copy .beauty-title{margin-bottom:12px}
+.salon-price-list{list-style:none;margin:4px 0 18px;border-top:1px solid var(--line-soft)}
+.salon-price-list li{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--line-soft);font-size:13px;line-height:1.4}
+.salon-price-list li span{color:var(--muted)}
+.salon-price-list li b{font-weight:600;white-space:nowrap}
+.salon-price .beauty-price{border-top:0;padding-top:0;margin:0;max-width:none}
+.salon-price .link-arrow{margin-top:18px;width:max-content}
+@media (max-width:900px){
+  .salon-price{grid-template-columns:1fr}
+  .salon-price-copy{padding:28px 22px 30px}
+}
 /* calculator */
 .calculator{background:var(--ink-2);color:var(--cream);overflow:hidden}
 .calculator-grid{display:grid;grid-template-columns:1.02fr .98fr;gap:clamp(40px,6vw,86px);align-items:start}
