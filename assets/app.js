@@ -318,69 +318,56 @@
     const scenarios = {
       relax: {
         name: 'Массаж с маслом всего тела',
-        fixed: false,
-        price: (m) => {
-          const p = m <= 30 ? 800 + (m - 20) * 20 : 1000 + (m - 30) * (500 / 30);
-          return Math.round(p / 50) * 50;
-        }
+        steps: [
+          { minutes: 20, price: 900 },
+          { minutes: 30, price: 1000 },
+          { minutes: 60, price: 1700 }
+        ]
       },
-      back: { name: 'Перекрёстный массаж', fixed: true, minutes: 30, price: () => 800 },
-      face: { name: 'Массаж лица и шеи', fixed: true, minutes: 40, price: () => 1200 }
-    };
-    const addons = {
-      feet: { name: 'Стопы', price: 800 },
-      head: { name: 'Голова', price: 800 }
+      neck: { name: 'Лечение хондроза шеи', minutes: 20, price: 800 },
+      cups: { name: 'Лечебные банки', minutes: 20, price: 800 },
+      moxa: { name: 'Лечебное полное прижигание', minutes: 20, price: 800 },
+      feet: { name: 'Массаж ступней', minutes: 30, price: 900 },
+      face: { name: 'Массаж лица и маски', minutes: 40, price: 1200 }
     };
     let scenario = 'relax';
-    let current = 1500;
+    let current = 1700;
     let seen = false;
 
     totalNum.setAttribute('aria-live', 'polite');
 
-    const minutes = () => {
+    const info = () => {
       const s = scenarios[scenario];
-      return s.fixed ? s.minutes : +range.value;
-    };
-
-    const total = () => {
-      let sum = scenarios[scenario].price(minutes());
-      $$('[data-addon]').forEach((cb) => {
-        if (cb.checked) sum += addons[cb.dataset.addon].price;
-      });
-      return sum;
+      const i = s.steps ? +range.value : 0;
+      const step = s.steps ? s.steps[i] : s;
+      return { minutes: step.minutes, price: step.price, name: s.name };
     };
 
     const render = (animate) => {
       const s = scenarios[scenario];
-      const m = minutes();
-      minutesOut.textContent = m + ' мин';
-      range.setAttribute('aria-valuetext', m + ' минут');
-      const pct = ((m - 20) / 40) * 100;
+      const state = info();
+      minutesOut.textContent = state.minutes + ' мин';
+      range.setAttribute('aria-valuetext', state.minutes + ' минут');
+      const pct = s.steps ? (+range.value / (s.steps.length - 1)) * 100 : 0;
       range.style.setProperty('--p', Math.max(0, Math.min(100, pct)) + '%');
 
-      const items = [`<li><span>${s.name}</span><b>${m} мин</b></li>`];
-      $$('[data-addon]').forEach((cb) => {
-        if (cb.checked) {
-          const a = addons[cb.dataset.addon];
-          items.push(`<li><span>${a.name}</span><b>+${a.price} ₽</b></li>`);
-        }
-      });
-      summary.innerHTML = items.join('');
+      summary.innerHTML = `<li><span>${state.name}</span><b>${state.minutes} мин</b></li>`;
 
-      const next = total();
-      if (animate && !reduce) animateNumber(totalNum, current, next, 0, '');
-      else totalNum.textContent = group(next);
-      current = next;
-      range.disabled = s.fixed;
-      hint.textContent = s.fixed
-        ? `${s.name} — ${m} минут, ${moneyFmt(next)}. Точную стоимость подтвердим по телефону.`
-        : 'Для массажа с маслом длительность можно выбрать от 20 до 60 минут.';
+      if (animate && !reduce) animateNumber(totalNum, current, state.price, 0, '');
+      else totalNum.textContent = group(state.price);
+      current = state.price;
+      range.disabled = !s.steps;
+      if (s.steps) {
+        hint.textContent = 'Массаж с маслом: 20 минут — 900 ₽, 30 минут — 1 000 ₽, 60 минут — 1 700 ₽.';
+      } else {
+        hint.textContent = `${state.name} — ${state.minutes} минут, ${moneyFmt(state.price)}. Точную стоимость подтвердим по телефону.`;
+      }
     };
 
     const setScenario = (key) => {
       scenario = key;
       const s = scenarios[key];
-      if (s.fixed) range.value = s.minutes;
+      if (s.steps) range.value = s.steps.length - 1;
       $$('.scenario').forEach((b) => {
         const on = b.dataset.scenario === key;
         b.classList.toggle('is-active', on);
@@ -391,9 +378,8 @@
 
     $$('.scenario').forEach(b => b.addEventListener('click', () => setScenario(b.dataset.scenario)));
     range.addEventListener('input', () => {
-      if (!scenarios[scenario].fixed) render(true);
+      if (scenarios[scenario].steps) render(true);
     });
-    $$('[data-addon]').forEach(cb => cb.addEventListener('change', () => render(true)));
 
     render(false);
 
@@ -412,7 +398,6 @@
       io.observe(card);
     }
   }
-
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', boot, { once: true });
   } else {
