@@ -209,6 +209,9 @@ body.loaded .hero-title .line span{transform:none}
 .beauty-shot{display:block;width:100%;height:100%;border:0;padding:0;background:transparent;cursor:zoom-in;overflow:hidden}
 .beauty-shot img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 45%;filter:grayscale(.2) saturate(.7) contrast(1.05) brightness(.97);transition:transform 1.3s cubic-bezier(.16,1,.3,1)}
 .beauty-shot:hover img{transform:scale(1.04)}
+.beauty-media--pair{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--ink)}
+.beauty-media--pair .beauty-shot{height:100%;min-height:0}
+.beauty-media--pair .beauty-shot img{height:100%;object-fit:cover}
 .beauty-copy{padding:clamp(28px,4vw,52px);display:flex;flex-direction:column;justify-content:center}
 .beauty-copy .label{color:var(--cocoa);margin:0 0 14px}
 .beauty-title{font-family:var(--serif);font-weight:500;font-size:clamp(30px,3.2vw,44px);line-height:1.04;letter-spacing:-.02em;margin:0 0 14px}
