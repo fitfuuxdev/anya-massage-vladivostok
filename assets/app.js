@@ -3,39 +3,47 @@
   const $ = (sel, ctx = document) => ctx.querySelector(sel);
   const $$ = (sel, ctx = document) => Array.from(ctx.querySelectorAll(sel));
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const group = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  const numFmt = (n, dec = 0) => dec ? n.toFixed(dec).replace('.', ',') : group(n);
+  const moneyFmt = (n) => group(n) + ' ₽';
 
   const boot = () => {
-    requestAnimationFrame(() => document.body.classList.add('loaded'));
+    document.body.classList.add('loaded');
     initHeader();
     initReveal();
     initCounters();
-    initTilt();
     initMenu();
-    initHeroGlow();
     initCookie();
     initLightbox();
+    initCalculator();
   };
+
+  function animateNumber(el, from, to, dec = 0, suffix = '') {
+    if (!el) return;
+    if (reduce || document.visibilityState === 'hidden') {
+      el.textContent = numFmt(to, dec) + suffix;
+      return;
+    }
+    const duration = 1300;
+    const start = performance.now();
+    const tick = (now) => {
+      const p = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = numFmt(from + (to - from) * eased, dec) + suffix;
+      if (p < 1) requestAnimationFrame(tick);
+      else el.textContent = numFmt(to, dec) + suffix;
+    };
+    requestAnimationFrame(tick);
+  }
 
   function initHeader() {
     const header = $('#header');
-    const bar = $('#progressBar');
-    const heroImg = $('.arch img');
+    if (!header) return;
     let queued = false;
-
     const update = () => {
-      const y = window.scrollY || document.documentElement.scrollTop || 0;
-      if (header) header.classList.toggle('is-scrolled', y > 30);
-      if (bar) {
-        const max = document.documentElement.scrollHeight - window.innerHeight;
-        bar.style.transform = `scaleX(${max > 0 ? Math.min(y / max, 1) : 0})`;
-      }
-      if (heroImg && !reduce && y < window.innerHeight * 1.4) {
-        const shift = Math.max(-46, Math.min(46, -y * 0.045));
-        heroImg.style.transform = `translate3d(0, ${shift}px, 0) scale(1.06)`;
-      }
+      header.classList.toggle('is-scrolled', (window.scrollY || 0) > 30);
       queued = false;
     };
-
     window.addEventListener('scroll', () => {
       if (!queued) {
         queued = true;
@@ -59,62 +67,31 @@
           io.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    }, { threshold: 0.12, rootMargin: '0px 0px -5% 0px' });
     els.forEach(el => io.observe(el));
   }
 
   function initCounters() {
-    const counters = $$('[data-count]');
-    if (!counters.length) return;
-    const animate = (el) => {
+    const els = $$('[data-count]');
+    if (!els.length) return;
+    const run = (el) => {
       const target = parseFloat(el.dataset.count);
-      const decimals = parseInt(el.dataset.decimals || '0', 10);
-      const format = (v) => v.toFixed(decimals).replace('.', ',');
-      if (reduce) {
-        el.textContent = format(target);
-        return;
-      }
-      const duration = 1500;
-      const start = performance.now();
-      const tick = (now) => {
-        const p = Math.min((now - start) / duration, 1);
-        const eased = 1 - Math.pow(1 - p, 3);
-        el.textContent = format(target * eased);
-        if (p < 1) requestAnimationFrame(tick);
-        else el.textContent = format(target);
-      };
-      requestAnimationFrame(tick);
+      const dec = parseInt(el.dataset.decimals || '0', 10);
+      animateNumber(el, 0, target, dec);
     };
     if (!('IntersectionObserver' in window)) {
-      counters.forEach(animate);
+      els.forEach(run);
       return;
     }
     const io = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
-          animate(entry.target);
+          run(entry.target);
           io.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.6 });
-    counters.forEach(c => io.observe(c));
-  }
-
-  function initTilt() {
-    if (reduce || !window.matchMedia('(pointer: fine)').matches) return;
-    $$('[data-tilt]').forEach((card) => {
-      card.addEventListener('pointermove', (e) => {
-        const r = card.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width - 0.5;
-        const y = (e.clientY - r.top) / r.height - 0.5;
-        card.style.setProperty('--ry', (x * 3.5).toFixed(2) + 'deg');
-        card.style.setProperty('--rx', (-y * 3.5).toFixed(2) + 'deg');
-      });
-      card.addEventListener('pointerleave', () => {
-        card.style.setProperty('--ry', '0deg');
-        card.style.setProperty('--rx', '0deg');
-      });
-    });
+    }, { threshold: 0.5 });
+    els.forEach(el => io.observe(el));
   }
 
   function initMenu() {
@@ -140,18 +117,8 @@
     });
   }
 
-  function initHeroGlow() {
-    const hero = $('.hero');
-    if (!hero || reduce || !window.matchMedia('(pointer: fine)').matches) return;
-    hero.addEventListener('pointermove', (e) => {
-      const r = hero.getBoundingClientRect();
-      hero.style.setProperty('--mx', (e.clientX - r.left) + 'px');
-      hero.style.setProperty('--my', (e.clientY - r.top) + 'px');
-    });
-  }
-
   function initCookie() {
-    const key = 'anya-cookie-choice-v1';
+    const key = 'anya-cookie-choice-v2';
     const banner = $('#cookie');
     if (!banner) return;
     const read = () => {
@@ -170,7 +137,7 @@
       banner.hidden = false;
       requestAnimationFrame(() => requestAnimationFrame(() => banner.classList.add('is-visible')));
     };
-    if (!read()) window.setTimeout(show, 1100);
+    if (!read()) window.setTimeout(show, 1000);
     $$('[data-cookie]', banner).forEach((btn) => {
       btn.addEventListener('click', () => {
         write(btn.dataset.cookie);
@@ -182,7 +149,7 @@
   }
 
   function initLightbox() {
-    const shots = $$('.shot');
+    const shots = $$('[data-full]');
     const dlg = $('#lightbox');
     if (!shots.length || !dlg) return;
     const img = $('#lbImg');
@@ -229,7 +196,7 @@
 
     const open = (i) => {
       show(i);
-      dlg.showModal();
+      if (!dlg.open) dlg.showModal();
       document.body.classList.add('lb-open');
       const shot = shots[index];
       const thumbRect = shot.getBoundingClientRect();
@@ -249,7 +216,13 @@
       }
     };
 
-    const close = () => dlg.close();
+    const close = () => {
+      document.body.classList.remove('lb-open');
+      reset();
+      img.style.opacity = '';
+      img.style.transform = '';
+      if (dlg.open) dlg.close();
+    };
 
     shots.forEach((shot, i) => {
       shot.addEventListener('click', () => open(i));
@@ -264,6 +237,11 @@
       reset();
       img.style.opacity = '';
       img.style.transform = '';
+    });
+
+    dlg.addEventListener('cancel', (e) => {
+      e.preventDefault();
+      close();
     });
 
     dlg.addEventListener('click', (e) => {
@@ -325,6 +303,114 @@
       if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomAt(1.3); }
       if (e.key === '-') { e.preventDefault(); zoomAt(1 / 1.3); }
     });
+  }
+
+  function initCalculator() {
+    const root = $('#calculator');
+    const range = $('#calcRange');
+    const minutesOut = $('#calcMinutes');
+    const summary = $('#calcSummary');
+    const totalNum = $('#calcTotalNum');
+    const hint = $('#calcHint');
+    const card = $('.calc-card');
+    if (!root || !range || !summary || !totalNum) return;
+
+    const scenarios = {
+      relax: {
+        name: 'Массаж с маслом всего тела',
+        fixed: false,
+        price: (m) => {
+          const p = m <= 30 ? 800 + (m - 20) * 20 : 1000 + (m - 30) * (500 / 30);
+          return Math.round(p / 50) * 50;
+        }
+      },
+      back: { name: 'Перекрёстный массаж', fixed: true, minutes: 30, price: () => 800 },
+      face: { name: 'Массаж лица и шеи', fixed: true, minutes: 40, price: () => 1200 }
+    };
+    const addons = {
+      feet: { name: 'Стопы', price: 800 },
+      head: { name: 'Голова', price: 800 }
+    };
+    let scenario = 'relax';
+    let current = 1500;
+    let seen = false;
+
+    totalNum.setAttribute('aria-live', 'polite');
+
+    const minutes = () => {
+      const s = scenarios[scenario];
+      return s.fixed ? s.minutes : +range.value;
+    };
+
+    const total = () => {
+      let sum = scenarios[scenario].price(minutes());
+      $$('[data-addon]').forEach((cb) => {
+        if (cb.checked) sum += addons[cb.dataset.addon].price;
+      });
+      return sum;
+    };
+
+    const render = (animate) => {
+      const s = scenarios[scenario];
+      const m = minutes();
+      minutesOut.textContent = m + ' мин';
+      range.setAttribute('aria-valuetext', m + ' минут');
+      const pct = ((m - 20) / 40) * 100;
+      range.style.setProperty('--p', Math.max(0, Math.min(100, pct)) + '%');
+
+      const items = [`<li><span>${s.name}</span><b>${m} мин</b></li>`];
+      $$('[data-addon]').forEach((cb) => {
+        if (cb.checked) {
+          const a = addons[cb.dataset.addon];
+          items.push(`<li><span>${a.name}</span><b>+${a.price} ₽</b></li>`);
+        }
+      });
+      summary.innerHTML = items.join('');
+
+      const next = total();
+      if (animate && !reduce) animateNumber(totalNum, current, next, 0, '');
+      else totalNum.textContent = group(next);
+      current = next;
+      range.disabled = s.fixed;
+      hint.textContent = s.fixed
+        ? `${s.name} — ${m} минут, ${moneyFmt(next)}. Точную стоимость подтвердим по телефону.`
+        : 'Для массажа с маслом длительность можно выбрать от 20 до 60 минут.';
+    };
+
+    const setScenario = (key) => {
+      scenario = key;
+      const s = scenarios[key];
+      if (s.fixed) range.value = s.minutes;
+      $$('.scenario').forEach((b) => {
+        const on = b.dataset.scenario === key;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', String(on));
+      });
+      render(true);
+    };
+
+    $$('.scenario').forEach(b => b.addEventListener('click', () => setScenario(b.dataset.scenario)));
+    range.addEventListener('input', () => {
+      if (!scenarios[scenario].fixed) render(true);
+    });
+    $$('[data-addon]').forEach(cb => cb.addEventListener('change', () => render(true)));
+
+    render(false);
+
+    if (card && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            if (!seen) {
+              seen = true;
+              animateNumber(totalNum, 0, current, 0, '');
+            }
+            io.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.4 });
+      io.observe(card);
+    }
   }
 
   if (document.readyState === 'loading') {

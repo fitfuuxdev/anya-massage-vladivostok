@@ -5,8 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Политика конфиденциальности и cookie — Аня, вьетнамский массаж</title>
 <meta name="description" content="Политика конфиденциальности и использования cookie сайта кабинета «Аня, вьетнамский массаж» во Владивостоке.">
-<meta name="theme-color" content="#F5EDE1">
-<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#F7EFE2">
+<link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/cormorant-garamond-cyrillic-600-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/manrope-cyrillic-wght-normal.woff2" crossorigin>
 <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body>
@@ -15,8 +17,11 @@
 <header class="legal-header">
   <div class="wrap">
     <a class="brand" href="index.html" aria-label="Аня, вьетнамский массаж — на главную">
-      <span class="brand-name">Аня</span>
-      <span class="brand-sub">вьетнамский массаж</span>
+      <img class="logo-mark" src="assets/logo.svg" alt="">
+      <span class="brand-text">
+        <span class="brand-name">Аня</span>
+        <span class="brand-sub">вьетнамский массаж</span>
+      </span>
     </a>
     <a class="back" href="index.html">← На главную</a>
   </div>
@@ -54,7 +59,7 @@
   <section id="cookies">
     <h2>3. Cookie и локальное хранилище</h2>
     <p>Сайт использует только необходимые cookie и локальное хранилище браузера.</p>
-    <p>Ключ <code>anya-cookie-choice-v1</code> хранит факт вашего выбора в уведомлении о cookie: вариант («принять» или «только необходимые») и дату сохранения. Он не содержит имени, телефона или иных персональных данных и не передаётся третьим лицам.</p>
+    <p>Ключ <code>anya-cookie-choice-v2</code> хранит факт вашего выбора в уведомлении о cookie: вариант («принять» или «только необходимые») и дату сохранения. Он не содержит имени, телефона или иных персональных данных и не передаётся третьим лицам.</p>
     <p>Аналитических, рекламных и сторонних трекеров на Сайте нет. Мы не подключаем Яндекс.Метрику, Google Analytics, пиксели соцсетей и рекламные сети.</p>
     <p>Вы можете удалить сохранённый выбор, очистив данные сайта в настройках браузера. После этого уведомление появится снова.</p>
   </section>
@@ -102,9 +107,28 @@
 
 <footer class="site-footer">
   <div class="wrap">
-    <div class="footer-bottom" style="margin-top:0;border-top:0;padding-top:0">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <img class="logo-mark" src="assets/logo.svg" alt="">
+        <span class="brand-name">Аня</span>
+        <span class="brand-sub">вьетнамский массаж</span>
+        <p>Тихий кабинет на Русской, 18. Владивосток.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Навигация в подвале">
+        <a href="index.html#ritual">О кабинете</a>
+        <a href="index.html#services">Услуги</a>
+        <a href="index.html#calculator">Калькулятор</a>
+        <a href="index.html#gallery">Фото</a>
+        <a href="index.html#contacts">Контакты</a>
+      </nav>
+      <div class="footer-contact">
+        <a href="tel:+79960868804">+7 996 086-88-04</a>
+        <span>Владивосток, Русская, 18<br>ТЦ «Постор», кабинет 116</span>
+      </div>
+    </div>
+    <div class="footer-bottom">
       <span>© 2026 Аня. Вьетнамский массаж</span>
-      <span><a href="privacy.html">Политика конфиденциальности</a></span>
+      <span><a href="privacy.html">Политика конфиденциальности</a> · <button class="cookie-open" id="cookieOpen" type="button">Cookie</button></span>
     </div>
   </div>
 </footer>
