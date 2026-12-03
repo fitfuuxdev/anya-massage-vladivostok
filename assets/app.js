@@ -31,7 +31,7 @@
       }
       if (heroImg && !reduce && y < window.innerHeight * 1.4) {
         const shift = Math.max(-46, Math.min(46, -y * 0.045));
-        heroImg.style.transform = `translate3d(0, ${shift}px, 0) scale(1.12)`;
+        heroImg.style.transform = `translate3d(0, ${shift}px, 0) scale(2.02)`;
       }
       queued = false;
     };
